@@ -50,9 +50,8 @@
         }
 
         .analog-clock {
-            width: min(76vw, 56vh);
-            height: min(76vw, 56vh);
-            margin-bottom: min(3vh, 2rem);
+            width: min(90vw, 82vh);
+            height: min(90vw, 82vh);
         }
 
         .analog-clock svg {
@@ -69,40 +68,42 @@
             transition: transform 0.08s cubic-bezier(0.2, 1.9, 0.5, 1);
         }
 
-        .digital-display {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.35rem;
+        .dial-digital {
+            text-anchor: middle;
             font-variant-numeric: tabular-nums;
+            user-select: none;
+            paint-order: stroke fill;
+            stroke: var(--bg-color);
+            stroke-linejoin: round;
         }
 
         .digital-date {
-            font-size: clamp(1rem, min(4vw, 3vh), 3rem);
+            font-size: 16px;
             font-weight: 600;
             letter-spacing: 0.08em;
-            color: var(--accent-color);
+            fill: var(--accent-color);
+            stroke-width: 3.5px;
         }
 
         .digital-time {
-            font-size: clamp(1.75rem, min(8vw, 6.5vh), 6rem);
+            font-size: 30px;
             font-weight: 600;
             letter-spacing: 0.06em;
-            line-height: 1.1;
-            color: var(--text-color);
+            fill: var(--text-color);
+            stroke-width: 5px;
         }
 
         .digital-utc {
-            margin-top: 0.35rem;
-            font-size: clamp(0.75rem, min(2.4vw, 1.8vh), 1.5rem);
+            font-size: 11.5px;
             font-weight: 400;
-            letter-spacing: 0.06em;
-            color: var(--accent-color);
+            letter-spacing: 0.05em;
+            fill: var(--accent-color);
             opacity: 0.85;
+            stroke-width: 2.5px;
         }
 
         footer {
-            margin-top: 2.5rem;
+            margin-top: min(2.5vh, 1.5rem);
             font-size: 0.75rem;
         }
 
@@ -187,13 +188,14 @@
                 <!-- 中心ピン -->
                 <circle cx="200" cy="200" r="9" fill="saddlebrown" />
                 <circle cx="200" cy="200" r="4" fill="cornsilk" />
-            </svg>
-        </div>
 
-        <div class="digital-display" aria-live="polite">
-            <div id="digital-date" class="digital-date">0000/00/00</div>
-            <div id="digital-time" class="digital-time">00:00:00</div>
-            <div id="digital-utc" class="digital-utc">UTC 0000/00/00 00:00:00</div>
+                <!-- 盤面内デジタル表示（針の前面＋背景色の縁取り） -->
+                <g class="dial-digital" aria-live="polite">
+                    <text id="digital-date" class="digital-date" x="200" y="264">0000/00/00</text>
+                    <text id="digital-time" class="digital-time" x="200" y="296">00:00:00</text>
+                    <text id="digital-utc" class="digital-utc" x="200" y="318">UTC 0000/00/00 00:00:00</text>
+                </g>
+            </svg>
         </div>
 
         <footer>
