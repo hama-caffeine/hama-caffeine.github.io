@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <!-- Google Tag Manager -->
+    <script>(function (w, d, s, l, i) {
+            w[l] = w[l] || []; w[l].push({
+                'gtm.start':
+                    new Date().getTime(), event: 'gtm.js'
+            }); var f = d.getElementsByTagName(s)[0],
+                j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+                    'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', 'GTM-PR6BV5XZ');</script>
+    <!-- End Google Tag Manager -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clock - hama-caffeine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: cornsilk;
+            --text-color: saddlebrown;
+            --accent-color: peru;
+            --link-hover: burlywood;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+
+        .clock-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+        }
+
+        .analog-clock {
+            width: min(76vw, 56vh);
+            height: min(76vw, 56vh);
+            margin-bottom: min(3vh, 2rem);
+        }
+
+        .analog-clock svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .hand {
+            transform-origin: 200px 200px;
+        }
+
+        .second-hand {
+            transition: transform 0.08s cubic-bezier(0.2, 1.9, 0.5, 1);
+        }
+
+        .digital-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .digital-date {
+            font-size: clamp(1rem, min(4vw, 3vh), 3rem);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--accent-color);
+        }
+
+        .digital-time {
+            font-size: clamp(1.75rem, min(8vw, 6.5vh), 6rem);
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            line-height: 1.1;
+            color: var(--text-color);
+        }
+
+        .digital-utc {
+            margin-top: 0.35rem;
+            font-size: clamp(0.75rem, min(2.4vw, 1.8vh), 1.5rem);
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            color: var(--accent-color);
+            opacity: 0.85;
+        }
+
+        footer {
+            margin-top: 2.5rem;
+            font-size: 0.75rem;
+        }
+
+        footer a {
+            color: var(--text-color);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: color 0.3s, border-color 0.3s;
+        }
+
+        footer a:hover {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .fullscreen-btn {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: 1.5px solid var(--link-hover);
+            border-radius: 8px;
+            color: var(--accent-color);
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s, background-color 0.2s, border-color 0.2s;
+        }
+
+        .fullscreen-btn:hover {
+            opacity: 1;
+            background-color: rgba(205, 133, 63, 0.1);
+            border-color: var(--accent-color);
+        }
+
+        .fullscreen-btn svg {
+            width: 1.2rem;
+            height: 1.2rem;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PR6BV5XZ" height="0" width="0"
+            style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <main class="clock-container">
+        <div class="analog-clock" aria-label="アナログ時計">
+            <svg viewBox="0 0 400 400" role="img">
+                <!-- 文字盤 -->
+                <circle cx="200" cy="200" r="190" fill="cornsilk" stroke="peru" stroke-width="8" />
+                <circle cx="200" cy="200" r="180" fill="none" stroke="burlywood" stroke-width="1.5" />
+
+                <!-- 目盛り（JSで生成） -->
+                <g id="ticks"></g>
+
+                <!-- 時針 -->
+                <line id="hour-hand" class="hand" x1="200" y1="220" x2="200" y2="105" stroke="saddlebrown"
+                    stroke-width="10" stroke-linecap="round" />
+
+                <!-- 分針 -->
+                <line id="minute-hand" class="hand" x1="200" y1="225" x2="200" y2="62" stroke="saddlebrown"
+                    stroke-width="6.5" stroke-linecap="round" />
+
+                <!-- 秒針 -->
+                <g id="second-hand" class="hand second-hand">
+                    <line x1="200" y1="238" x2="200" y2="48" stroke="peru" stroke-width="3" stroke-linecap="round" />
+                    <circle cx="200" cy="238" r="5" fill="peru" />
+                </g>
+
+                <!-- 中心ピン -->
+                <circle cx="200" cy="200" r="9" fill="saddlebrown" />
+                <circle cx="200" cy="200" r="4" fill="cornsilk" />
+            </svg>
+        </div>
+
+        <div class="digital-display" aria-live="polite">
+            <div id="digital-date" class="digital-date">0000/00/00</div>
+            <div id="digital-time" class="digital-time">00:00:00</div>
+            <div id="digital-utc" class="digital-utc">UTC 0000/00/00 00:00:00</div>
+        </div>
+
+        <footer>
+            <a href="/">&copy; hama-caffeine</a>
+        </footer>
+    </main>
+
+    <button id="fullscreen-btn" class="fullscreen-btn" type="button" aria-label="全画面切り替え" title="全画面切り替え">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+        </svg>
+    </button>
+
+    <script>
+        (function () {
+            const ticksGroup = document.getElementById('ticks');
+            const svgNS = 'http://www.w3.org/2000/svg';
+
+            for (let i = 0; i < 60; i++) {
+                const isHour = i % 5 === 0;
+                const angle = i * 6;
+                const line = document.createElementNS(svgNS, 'line');
+                line.setAttribute('x1', '200');
+                line.setAttribute('y1', isHour ? '24' : '28');
+                line.setAttribute('x2', '200');
+                line.setAttribute('y2', isHour ? '42' : '36');
+                line.setAttribute('stroke', isHour ? 'saddlebrown' : 'peru');
+                line.setAttribute('stroke-width', isHour ? '4' : '1.5');
+                line.setAttribute('stroke-linecap', 'round');
+                line.setAttribute('transform', `rotate(${angle} 200 200)`);
+                ticksGroup.appendChild(line);
+            }
+
+            const hourHand = document.getElementById('hour-hand');
+            const minuteHand = document.getElementById('minute-hand');
+            const secondHand = document.getElementById('second-hand');
+            const digitalDate = document.getElementById('digital-date');
+            const digitalTime = document.getElementById('digital-time');
+            const digitalUtc = document.getElementById('digital-utc');
+
+            function pad(n) {
+                return String(n).padStart(2, '0');
+            }
+
+            let lastSecond = -1;
+            let secondTurns = 0;
+
+            function updateClock() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = now.getMonth() + 1;
+                const day = now.getDate();
+                const hours = now.getHours();
+                const minutes = now.getMinutes();
+                const seconds = now.getSeconds();
+
+                // 59秒 -> 0秒で逆回転しないように累積回転数を保持
+                if (lastSecond !== -1 && seconds < lastSecond) {
+                    secondTurns += 1;
+                }
+                lastSecond = seconds;
+
+                const secondDeg = (secondTurns * 60 + seconds) * 6;
+                const minuteDeg = minutes * 6 + seconds * 0.1;
+                const hourDeg = (hours % 12) * 30 + minutes * 0.5 + seconds * (0.5 / 60);
+
+                secondHand.style.transform = `rotate(${secondDeg}deg)`;
+                minuteHand.style.transform = `rotate(${minuteDeg}deg)`;
+                hourHand.style.transform = `rotate(${hourDeg}deg)`;
+
+                digitalDate.textContent = `${year}/${pad(month)}/${pad(day)}`;
+                const timeStr = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+                digitalTime.textContent = timeStr;
+                document.title = `${timeStr} - Clock`;
+
+                const utcYear = now.getUTCFullYear();
+                const utcMonth = now.getUTCMonth() + 1;
+                const utcDay = now.getUTCDate();
+                const utcHours = now.getUTCHours();
+                const utcMinutes = now.getUTCMinutes();
+                const utcSeconds = now.getUTCSeconds();
+                digitalUtc.textContent = `UTC ${utcYear}/${pad(utcMonth)}/${pad(utcDay)} ${pad(utcHours)}:${pad(utcMinutes)}:${pad(utcSeconds)}`;
+            }
+
+            // 初回即時描画
+            updateClock();
+
+            // 毎秒の境界に合わせて更新し、ステップモーター式の動きを正確に保つ
+            function scheduleNextTick() {
+                const now = Date.now();
+                const delay = 1000 - (now % 1000) + 5;
+                setTimeout(() => {
+                    updateClock();
+                    scheduleNextTick();
+                }, delay);
+            }
+
+            scheduleNextTick();
+
+            // フルスクリーン切り替え
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            if (!document.fullscreenEnabled) {
+                fullscreenBtn.style.display = 'none';
+            } else {
+                fullscreenBtn.addEventListener('click', async () => {
+                    try {
+                        if (!document.fullscreenElement) {
+                            await document.documentElement.requestFullscreen();
+                        } else {
+                            await document.exitFullscreen();
+                        }
+                    } catch (_) {
+                        // フルスクリーン拒否時などは無視
+                    }
+                });
+            }
+
+            // スリープ防止 (Wake Lock API)
+            let wakeLock = null;
+            async function requestWakeLock() {
+                if (!('wakeLock' in navigator)) return;
+                try {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                } catch (_) {
+                    // 省電力モード等で拒否された場合は無視
+                }
+            }
+
+            requestWakeLock();
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    requestWakeLock();
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

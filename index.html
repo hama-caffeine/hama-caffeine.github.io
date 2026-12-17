@@ -80,9 +80,57 @@
             background-color: var(--link-hover);
         }
 
+        .tools {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--link-hover);
+        }
+
+        .tools-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent-color);
+            margin: 0 0 0.75rem;
+        }
+
+        .tools-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem 1.25rem;
+            font-size: 0.9rem;
+        }
+
+        .tools-links a {
+            color: var(--text-color);
+            text-decoration: none;
+            border-bottom: 1px solid var(--link-hover);
+            padding-bottom: 2px;
+            transition: color 0.3s, border-color 0.3s;
+        }
+
+        .tools-links a:hover {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
         footer {
             margin-top: 3rem;
             font-size: 0.75rem;
+        }
+
+        footer a {
+            color: var(--text-color);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: color 0.3s, border-color 0.3s;
+        }
+
+        footer a:hover {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
         }
     </style>
 </head>
@@ -105,8 +153,14 @@
             <a href="https://hamacaffeine.wordpress.com/" target="_blank">WordPress.com<br />(auto post)</a>
             <a href="https://8-ma.com/" target="_blank">お問い合わせ先<br />(8-ma.com)</a>
         </div>
+        <div class="tools">
+            <div class="tools-title">Tools</div>
+            <div class="tools-links">
+                <a href="clock/">Clock</a>
+            </div>
+        </div>
         <footer>
-            &copy; hama-caffeine
+            <a href="https://8-ma.com/">&copy; hama-caffeine</a>
         </footer>
     </div>
 </body>
